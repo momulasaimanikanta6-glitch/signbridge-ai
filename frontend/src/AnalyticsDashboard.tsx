@@ -1,11 +1,18 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
-export const AnalyticsDashboard = ({ logs }) => {
-  // Simple aggregation for the demo
+interface Log {
+  emotion: string;
+}
+
+interface AnalyticsDashboardProps {
+  logs: Log[];
+}
+
+export const AnalyticsDashboard = ({ logs }: AnalyticsDashboardProps) => {
   const data = [
-    { name: 'Happy', value: logs.filter(l => l.emotion === 'Happy').length },
-    { name: 'Neutral', value: logs.filter(l => l.emotion === 'Neutral').length },
-    { name: 'Sad', value: logs.filter(l => l.emotion === 'Sad').length },
+    { name: 'Happy', value: logs.filter((l: Log) => l.emotion === 'Happy').length },
+    { name: 'Neutral', value: logs.filter((l: Log) => l.emotion === 'Neutral').length },
+    { name: 'Sad', value: logs.filter((l: Log) => l.emotion === 'Sad').length },
   ];
 
   return (

@@ -4,9 +4,9 @@ import io from 'socket.io-client';
 const socket = io('http://localhost:8000');
 
 export const useVideoStreaming = () => {
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const [recognitionResult, setRecognitionResult] = useState(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [recognitionResult, setRecognitionResult] = useState<any>(null);
 
   useEffect(() => {
     socket.on('connect', () => console.log('Connected to backend'));
@@ -21,10 +21,14 @@ export const useVideoStreaming = () => {
         // Stream frames
         setInterval(() => {
           const canvas = canvasRef.current;
-          const context = canvas.getContext('2d');
-          context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-          const frame = canvas.toDataURL('image/jpeg');
-          socket.emit('frame', frame);
+          if (canvas && videoRef.current) {
+            const context = canvas.getContext('2d');
+            if (context) {
+              context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
+              const frame = canvas.toDataURL('image/jpeg');
+              socket.emit('frame', frame);
+            }
+          }
         }, 100); // 10 FPS
       }
     };

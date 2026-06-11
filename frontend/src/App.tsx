@@ -1,28 +1,36 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import './App.css';
 import { useVideoStreaming } from './useVideoStreaming';
 import { AnalyticsDashboard } from './AnalyticsDashboard';
 
 function App() {
+  const { t, i18n } = useTranslation();
   const { videoRef, canvasRef, recognitionResult } = useVideoStreaming();
-  const overlayCanvasRef = useRef(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
 
   useEffect(() => {
     if (recognitionResult && overlayCanvasRef.current) {
       const ctx = overlayCanvasRef.current.getContext('2d');
-      ctx.clearRect(0, 0, 640, 480);
-      
-      // Draw Neon Hands
-      if (recognitionResult.gesture?.landmarks) {
-        ctx.strokeStyle = '#00ffff'; // Neon blue/cyan
-        ctx.lineWidth = 3;
-        recognitionResult.gesture.landmarks.forEach(hand => {
-          hand.forEach(lm => {
-            ctx.beginPath();
-            ctx.arc(lm.x * 640, lm.y * 480, 5, 0, 2 * Math.PI);
-            ctx.stroke();
+      if (ctx) {
+        ctx.clearRect(0, 0, 640, 480);
+        
+        // Draw Neon Hands
+        if (recognitionResult.gesture?.landmarks) {
+          ctx.strokeStyle = '#00ffff'; // Neon blue/cyan
+          ctx.lineWidth = 3;
+          recognitionResult.gesture.landmarks.forEach((hand: any[]) => {
+            hand.forEach((lm: any) => {
+              ctx.beginPath();
+              ctx.arc(lm.x * 640, lm.y * 480, 5, 0, 2 * Math.PI);
+              ctx.stroke();
+            });
           });
-        });
+        }
       }
     }
   }, [recognitionResult]);
@@ -30,7 +38,12 @@ function App() {
   return (
     <div className="app-container">
       <header className="header">
-        <h1>SignBridge AI</h1>
+        <h1>{t('title')}</h1>
+        <div className="lang-switcher">
+          <button onClick={() => changeLanguage('en')}>EN</button>
+          <button onClick={() => changeLanguage('te')}>TE</button>
+          <button onClick={() => changeLanguage('hi')}>HI</button>
+        </div>
       </header>
       
       <main className="content">
@@ -41,9 +54,9 @@ function App() {
           
           {recognitionResult && (
             <div className="overlay">
-              <p>Person: {recognitionResult.face?.results?.[0]?.identity || 'Unknown'}</p>
-              <p>Gesture: {recognitionResult.gesture?.label || 'None'}</p>
-              <p>Emotion: {recognitionResult.emotion?.emotion || 'Neutral'}</p>
+              <p>{t('person')}: {recognitionResult.face?.results?.[0]?.identity || t('unknown')}</p>
+              <p>{t('gesture')}: {recognitionResult.gesture?.label || t('none')}</p>
+              <p>{t('emotion')}: {recognitionResult.emotion?.emotion || t('neutral')}</p>
             </div>
           )}
         </div>
